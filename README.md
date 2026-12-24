@@ -7,7 +7,8 @@ orchestration. Broker adapters such as `orbit-events-kafka`, `orbit-events-rabbi
 separately installable and can be used through the same client.
 
 ```bash
-python -m pip install orbit-core orbit-events orbit-events-kafka
+# Run from the Orbit workspace root after checking out these sibling repositories.
+python -m pip install -e ./orbit-core -e ./orbit-events -e ./orbit-events-kafka
 ```
 
 ```python
