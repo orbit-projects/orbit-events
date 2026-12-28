@@ -164,10 +164,14 @@ def decode_event(payload: bytes, *, max_bytes: int = 1_048_576) -> Event[Any]:
     if not isinstance(payload, bytes) or not 1 <= len(payload) <= max_bytes:
         raise EventSchemaError("Event payload is empty or exceeds its configured byte limit.")
     try:
-        probe = json.loads(payload)
+        probe = json.loads(
+            payload, object_pairs_hook=_unique_object, parse_constant=_reject_constant
+        )
         if isinstance(probe, dict) and probe.get("specversion") == "1.0":
             return decode_cloudevent(payload, max_bytes=max_bytes)
-        return Event[Any].model_validate_json(payload)
+        if not isinstance(probe, dict):
+            raise ValueError
+        return Event[Any].model_validate(probe)
     except EventSchemaError:
         raise
     except Exception:

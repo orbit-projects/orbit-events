@@ -101,6 +101,18 @@ def test_codec_enforces_wire_bounds_and_preserves_legacy_event_reads() -> None:
     assert decode_event(legacy).id == event.id
 
 
+@pytest.mark.parametrize(
+    "payload",
+    [
+        b'{"name":"orders.created","name":"orders.cancelled","payload":{}}',
+        b'{"name":"orders.created","payload":{"amount":NaN}}',
+    ],
+)
+def test_legacy_event_decoder_rejects_ambiguous_or_non_json_values(payload: bytes) -> None:
+    with pytest.raises(EventSchemaError, match="invalid or unsupported"):
+        decode_event(payload)
+
+
 def test_codec_redacts_custom_serializer_failures() -> None:
     class SensitivePayload(BaseModel):
         credential: str
