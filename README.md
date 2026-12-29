@@ -6,10 +6,8 @@ in-process `EventBus`, event envelope, event store, transport protocol, lifecycl
 orchestration. Broker adapters such as `orbit-events-kafka`, `orbit-events-rabbitmq`, and `orbit-events-nats` remain
 separately installable and can be used through the same client.
 
-```bash
-# Run from the Orbit workspace root after checking out these sibling repositories.
-python -m pip install -e ./orbit-core -e ./orbit-events -e ./orbit-events-kafka
-```
+Install the capability and any broker adapter from the same supported package source. Core owns
+the base event contract; install a broker adapter only when the application needs that transport.
 
 ```python
 from pydantic import BaseModel
@@ -66,7 +64,11 @@ to the chosen broker's documentation.
 
 ## Documentation
 
-The package-specific guides cover [architecture](docs/architecture/overview.md), [operations and security](docs/operations/README.md), and [development](docs/development/README.md), with [security guidance](docs/security/overview.md). See the [changelog](CHANGELOG.md) for notable changes. The [documentation index](docs/README.md) links to the full package overview and project policies.
+Read the [architecture](docs/architecture/overview.md),
+[operations and security](docs/operations/README.md), and
+[development](docs/development/README.md) guides. The [security guide](docs/security/overview.md)
+covers deployment controls. See the [changelog](CHANGELOG.md) for changes and the
+[documentation index](docs/README.md) for project policies.
 
 ## Development and status
 
