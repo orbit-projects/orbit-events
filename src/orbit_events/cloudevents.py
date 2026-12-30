@@ -255,7 +255,9 @@ def _encode_json(value: Any, max_bytes: int) -> bytes:
         if len(output) + len(encoded_piece) > max_bytes:
             raise EventSchemaError("Encoded CloudEvent exceeds its configured byte limit.")
         output.extend(encoded_piece)
-    return bytes(output)
+    encoded = bytes(output)
+    json.loads(encoded, object_pairs_hook=_unique_object, parse_constant=_reject_constant)
+    return encoded
 
 
 def _validate_limit(max_bytes: int) -> None:

@@ -85,6 +85,16 @@ class EventSchemaError(ValueError):
     """
 
 
+def _reject_duplicate_json_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    """Reject keys that collide after a custom serializer emits JSON object entries."""
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise EventSchemaError("Event payload contains duplicate JSON keys.")
+        result[key] = value
+    return result
+
+
 class EventCatalog:
     """Application-owned registry of explicit event definitions.
 
@@ -147,7 +157,7 @@ def _validate_and_encode(
                 raise EventSchemaError(f"Event {definition.name!r} payload exceeds its byte limit.")
             pieces.append(piece)
         serialized = "".join(pieces)
-        normalized = JSONDecoder().decode(serialized)
+        normalized = JSONDecoder(object_pairs_hook=_reject_duplicate_json_keys).decode(serialized)
         if not isinstance(normalized, dict):
             raise EventSchemaError("Event payload must serialize to a JSON object.")
         return validated, normalized

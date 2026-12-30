@@ -18,7 +18,7 @@ from typing import Any
 
 import pytest
 from orbit.events import Event, EventHandler
-from pydantic import BaseModel, ConfigDict, RootModel
+from pydantic import BaseModel, ConfigDict, RootModel, model_serializer
 
 from orbit_events import (
     EventCatalog,
@@ -126,6 +126,25 @@ async def test_serialization_failures_are_normalized_without_payload_data() -> N
     with pytest.raises(EventSchemaError, match="cannot be encoded") as error:
         await client.publish(definition, OpaqueEvent(value=OpaqueValue()))
     assert "private-provider-token" not in str(error.value)
+
+
+@pytest.mark.asyncio
+async def test_custom_serializer_cannot_emit_duplicate_json_object_keys() -> None:
+    class DuplicateKeys(BaseModel):
+        value: str
+
+        @model_serializer
+        def serialize(self) -> dict[object, object]:
+            return {1: "first", "1": "second"}
+
+    transport = FakeTransport()
+    client = EventClient(transport)
+    definition = EventDefinition("orders.duplicate", DuplicateKeys)
+
+    with pytest.raises(EventSchemaError, match="duplicate JSON keys"):
+        await client.publish(definition, DuplicateKeys(value="input"))
+
+    assert transport.events == []
 
 
 @pytest.mark.asyncio
