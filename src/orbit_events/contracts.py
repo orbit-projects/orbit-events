@@ -18,7 +18,7 @@ from __future__ import annotations
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass
-from json import JSONDecoder, JSONEncoder
+from json import JSONDecoder
 from typing import Any, Generic, TypeVar
 
 from orbit.events import Event
@@ -85,6 +85,16 @@ class EventSchemaError(ValueError):
     """
 
 
+def _reject_duplicate_json_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    """Reject keys that collide after a custom serializer emits JSON object entries."""
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise EventSchemaError("Event payload contains duplicate JSON keys.")
+        result[key] = value
+    return result
+
+
 class EventCatalog:
     """Application-owned registry of explicit event definitions.
 
@@ -135,19 +145,10 @@ def _validate_and_encode(
             f"Payload for event {definition.name!r} could not be validated."
         ) from None
     try:
-        wire_value = validated.model_dump(mode="json")
-        if not isinstance(wire_value, dict):
-            raise EventSchemaError("Event payload must serialize to a JSON object.")
-        encoder = JSONEncoder(ensure_ascii=False, separators=(",", ":"), allow_nan=False)
-        pieces: list[str] = []
-        encoded_size = 0
-        for piece in encoder.iterencode(wire_value):
-            encoded_size += len(piece.encode("utf-8"))
-            if encoded_size > definition.max_payload_bytes:
-                raise EventSchemaError(f"Event {definition.name!r} payload exceeds its byte limit.")
-            pieces.append(piece)
-        serialized = "".join(pieces)
-        normalized = JSONDecoder().decode(serialized)
+        serialized = validated.model_dump_json()
+        if len(serialized.encode("utf-8")) > definition.max_payload_bytes:
+            raise EventSchemaError(f"Event {definition.name!r} payload exceeds its byte limit.")
+        normalized = JSONDecoder(object_pairs_hook=_reject_duplicate_json_keys).decode(serialized)
         if not isinstance(normalized, dict):
             raise EventSchemaError("Event payload must serialize to a JSON object.")
         return validated, normalized

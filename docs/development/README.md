@@ -42,8 +42,8 @@ Confirm that the wheel and source distribution contain the documented public API
 typing marker. CI installs both built archives into separate temporary targets without resolving
 dependencies and verifies the import comes from each target. Also confirm that a clean installation
 works with the supported Python versions and the declared Core and Pydantic dependency ranges.
-Keep the alpha version and prerelease status aligned across `pyproject.toml`, the changelog, and
-release notes.
+Keep package metadata, changelog, and release notes consistent about the alpha version and
+prerelease status.
 
 Review event-contract changes against Core and each affected adapter. In particular, check that
 event names and schema versions remain stable, CloudEvents 1.0 structured JSON encoding stays

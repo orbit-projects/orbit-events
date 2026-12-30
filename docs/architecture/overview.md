@@ -76,12 +76,7 @@ and acknowledgment outcome is provider-specific. The `EventClient` owns no SDK c
 background tasks and exposes `unsubscribe(token)` to delegate removal to the transport that issued
 the opaque token.
 
-## Source layout and status
+## Status and dependencies
 
-- `src/orbit_events/contracts.py`: event definitions, catalog, typed event, and bounded payload
-  validation.
-- `src/orbit_events/client.py`: typed publish/subscribe delegation.
-- `src/orbit_events/__init__.py`: public package exports.
-
-The package declares Python `>=3.11,<3.15`, Pydantic 2.9 or newer within major version 2, and
-`orbit-core>=0.1.0a1,<0.2`. It is alpha; see `pyproject.toml` for authoritative metadata.
+The package is alpha and supports Python 3.11 through 3.14. It depends on Pydantic v2 and Orbit
+Core's event transport contract. Broker adapters remain separate packages.

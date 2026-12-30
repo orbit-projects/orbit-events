@@ -101,6 +101,13 @@ def test_codec_enforces_wire_bounds_and_preserves_legacy_event_reads() -> None:
     assert decode_event(legacy).id == event.id
 
 
+def test_cloudevent_encoder_rejects_duplicate_keys_in_untyped_event_payload() -> None:
+    event = Event(name="orders.created", payload={1: "first", "1": "second"})
+
+    with pytest.raises(EventSchemaError, match="cannot be encoded"):
+        encode_cloudevent(event)
+
+
 @pytest.mark.parametrize(
     "payload",
     [
