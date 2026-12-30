@@ -59,7 +59,13 @@ def encode_cloudevent(event: Event[Any], *, max_bytes: int = 1_048_576) -> bytes
             and _maps_to_identity(supplied_source, supplied_id, event.id)
         ):
             event_id, source = supplied_id, supplied_source
-        normalized_event = event.model_dump(mode="json")
+        normalized_event = json.loads(
+            event.model_dump_json(),
+            object_pairs_hook=_unique_object,
+            parse_constant=_reject_constant,
+        )
+        if not isinstance(normalized_event, dict):
+            raise ValueError
         metadata_json = _encode_json(metadata, max_bytes).decode("utf-8")
         value: dict[str, Any] = {
             "specversion": "1.0",
